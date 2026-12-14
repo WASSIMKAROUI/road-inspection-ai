@@ -1,0 +1,18 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T17:20:00+01:00"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Road Inspection AI",
+  "order": ["cover", "problem", "idea", "pipeline", "dataset", "training", "results", "predictions", "depth", "severity", "demo", "dashboard", "speed", "limits", "next", "thanks"],
+  "sections": {
+    "why": {"description": "Why: potholes in Tunisia are found too late, and our idea to fix that.", "start": "cover"},
+    "how": {"description": "How: the seven-stage pipeline, the data and the training.", "start": "pipeline"},
+    "results": {"description": "Results: accuracy on the test set, depth, severity, demo, dashboard and speed.", "start": "results"},
+    "honest": {"description": "Honest limits, next steps and questions.", "start": "limits"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"}
+  }
+}

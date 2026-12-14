@@ -1,0 +1,16 @@
+<section id="speed" class="alt">
+<p class="eyebrow">Speed · GTX 1650 laptop, 640 px</p>
+<h2 class="title">Fast enough for a day of bus footage</h2>
+<div class="bars">
+<div class="bar-row rise" style="--i:0"><p class="name">YOLOv8n-seg · PyTorch FP32</p><div class="bar" style="width:1000px"></div><p class="val">53 FPS</p></div>
+<div class="bar-row rise" style="--i:1"><p class="name">YOLOv8s-seg · PyTorch FP32</p><div class="bar" style="width:892px"></div><p class="val">47 FPS</p></div>
+<div class="bar-row rise" style="--i:2"><p class="name">YOLOv8n-seg · PyTorch FP16</p><div class="bar" style="width:626px"></div><p class="val">33 FPS</p></div>
+<div class="bar-row rise" style="--i:3"><p class="name">YOLOv8s-seg · PyTorch FP16</p><div class="bar" style="width:262px"></div><p class="val">14 FPS</p></div>
+<div class="bar-row rise" style="--i:4"><p class="name">YOLOv8n-seg · ONNX, CPU only</p><div class="bar" style="width:132px"></div><p class="val">7 FPS</p></div>
+<div class="bar-row rise" style="--i:5"><p class="name">YOLOv8s-seg · ONNX, CPU only</p><div class="bar" style="width:55px"></div><p class="val">3 FPS</p></div>
+<div class="bar-row rise" style="--i:6"><p class="name">Depth Anything V2 Base</p><div class="bar" style="width:36px"></div><p class="val">1.9 FPS</p></div>
+<div class="bar-row total rise" style="--i:7"><p class="name">Whole pipeline</p><div class="bar hot" style="width:104px"></div><p class="val">5.5 FPS</p></div>
+</div>
+<p class="speed-note">Whole pipeline runs depth on every 3rd frame. FP16 is slower than FP32 on this GPU (no tensor cores). A day of footage can be processed overnight; the small model even runs on a CPU.</p>
+<aside>Speed, measured on our own laptop. Detection alone is fast: 47 to 53 frames per second. Surprise: half precision is slower on this GPU, because it has no tensor cores, so we measured instead of assuming. Without any GPU, the small model still runs at 7 frames per second, which means a cheap computer in a bus could do it. Depth is the bottleneck, so we run it every third frame; the full pipeline runs at five and a half frames per second, which is enough to process a whole day of footage overnight.</aside>
+</section>

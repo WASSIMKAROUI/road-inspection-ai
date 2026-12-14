@@ -1,0 +1,15 @@
+<section id="predictions" class="alt">
+<p class="eyebrow">What the model sees</p>
+<h2 class="title">Potholes found, thin cracks missed</h2>
+<div class="cols">
+<img class="rise" style="--i:0; width:852px; height:640px; object-fit:contain; flex:none;" src="/_blob/7830836c90f336d7fbf5693d4fce1705" alt="Nine test photos with predictions: four potholes outlined in blue with confidence 0.62 to 0.92, small crack boxes on two road photos, and two long cracks with no detection">
+<div class="col rise" style="--i:1;">
+<h3>Potholes</h3>
+<p>Clean outlines on close-ups and on car-view photos, confidence 0.62 to 0.92 on these test images.</p>
+<h3>Cracks</h3>
+<p>Crack mask mAP50 is only 0.08. Cracks are thin lines labelled as about 35,000 tiny polygons, a poor fit for instance segmentation.</p>
+<p><b>So the system scores potholes only.</b></p>
+</div>
+</div>
+<aside>Here are real predictions on test images. Top row and bottom left: potholes, all found with clean outlines. The middle row shows car-view photos where only small pieces of crack are found, and bottom right, long cracks are completely missed. The reason is in the labels: a single crack is split into many tiny, thin shapes, and the crack labels are not always aligned with the real crack. Instead of hiding this, we decided our system scores potholes only.</aside>
+</section>

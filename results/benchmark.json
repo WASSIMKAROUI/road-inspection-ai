@@ -1,0 +1,61 @@
+{
+  "gpu": "NVIDIA GeForce GTX 1650",
+  "rows": [
+    {
+      "model": "yolov8n-seg",
+      "runtime": "PyTorch",
+      "precision": "FP32",
+      "imgsz": 640,
+      "ms_per_frame": 18.9,
+      "fps": 52.9
+    },
+    {
+      "model": "yolov8n-seg",
+      "runtime": "PyTorch",
+      "precision": "FP16",
+      "imgsz": 640,
+      "ms_per_frame": 30.13,
+      "fps": 33.2
+    },
+    {
+      "model": "yolov8n-seg",
+      "runtime": "ONNX Runtime (CPU)",
+      "precision": "FP32",
+      "imgsz": 640,
+      "ms_per_frame": 143.22,
+      "fps": 7.0
+    },
+    {
+      "model": "yolov8s-seg",
+      "runtime": "PyTorch",
+      "precision": "FP32",
+      "imgsz": 640,
+      "ms_per_frame": 21.14,
+      "fps": 47.3
+    },
+    {
+      "model": "yolov8s-seg",
+      "runtime": "PyTorch",
+      "precision": "FP16",
+      "imgsz": 640,
+      "ms_per_frame": 72.13,
+      "fps": 13.9
+    },
+    {
+      "model": "yolov8s-seg",
+      "runtime": "ONNX Runtime (CPU)",
+      "precision": "FP32",
+      "imgsz": 640,
+      "ms_per_frame": 344.76,
+      "fps": 2.9
+    },
+    {
+      "model": "Depth Anything V2 Base",
+      "runtime": "PyTorch",
+      "precision": "FP32",
+      "imgsz": 518,
+      "ms_per_frame": 531.72,
+      "fps": 1.9
+    }
+  ]
+}

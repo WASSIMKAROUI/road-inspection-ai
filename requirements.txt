@@ -1,0 +1,16 @@
+# PyTorch with CUDA 12.4 (install first):
+#   python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+ultralytics
+transformers
+opencv-python
+numpy
+pandas
+matplotlib
+streamlit
+streamlit-folium
+folium
+imageio-ffmpeg
+onnx
+onnxslim
+onnxruntime-gpu
+pytest

@@ -1,0 +1,14 @@
+<section id="limits" class="limits">
+<p class="eyebrow">Honest limits</p>
+<h2 class="title">What it can’t do yet</h2>
+<table class="rise" style="--i:0">
+<tr><th style="width:42%">Limitation</th><th style="width:58%">What it means</th></tr>
+<tr><td>Not trained on Tunisian roads</td><td>Roads, light and camera angles differ: fine-tune on local video.</td></tr>
+<tr><td>Depth only works close up</td><td>On dashcam video, the score mostly reflects the area.</td></tr>
+<tr><td>Area needs camera height and tilt</td><td>Wrong settings give wrong m²: set once per vehicle.</td></tr>
+<tr><td>Cracks are not scored</td><td>Crack mask mAP50 is 0.08: potholes only, for now.</td></tr>
+<tr><td>The demo uses dataset photos</td><td>Next: a real drive in Tunisia with a GPS log.</td></tr>
+<tr><td>GPS log must start with the video</td><td>Start both at the same moment, or positions shift.</td></tr>
+</table>
+<aside>We prefer to be clear about the limits. The model never saw a Tunisian road, so the first improvement is local footage. Depth from one camera only works close up. The area depends on knowing the camera's height and tilt. Cracks are not scored. And our demo is built from dataset photos, not a real drive yet.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="pipeline">
+<p class="eyebrow">How it works</p>
+<h2 class="title">Seven stages, from video to repair list</h2>
+<div class="chips">
+<div class="chip dl rise" style="--i:0"><p class="tag">Deep learning</p><h3>1 Detect</h3><p>YOLOv8-seg outlines every pothole</p></div>
+<div class="chip rise" style="--i:1"><p class="tag">Algorithm</p><h3>2 Track</h3><p>ByteTrack counts each one once</p></div>
+<div class="chip dl rise" style="--i:2"><p class="tag">Deep learning</p><h3>3 Depth</h3><p>Depth Anything V2 estimates depth</p></div>
+<div class="chip rise" style="--i:3"><p class="tag">Geometry</p><h3>4 Size</h3><p>Camera model gives area in m²</p></div>
+<div class="chip rise" style="--i:4"><p class="tag">Formula</p><h3>5 Score</h3><p>Area + depth give 0–100</p></div>
+<div class="chip rise" style="--i:5"><p class="tag">GPS</p><h3>6 Locate</h3><p>Position from the GPS log</p></div>
+<div class="chip rise" style="--i:6"><p class="tag">Output</p><h3>7 Report</h3><p>Map, CSV and dashboard</p></div>
+</div>
+<div class="io">
+<div><p><b>Input:</b> a dashcam video, plus an optional GPS log (GPX or CSV) from any phone app.</p></div>
+<div><p><b>Output:</b> an annotated video, a ranked repair list (CSV / JSON), a map and a web dashboard.</p></div>
+</div>
+<aside>Two deep-learning models do the seeing. YOLOv8 segmentation, which we fine-tuned, draws the exact outline of each pothole. Depth Anything V2, used as is, estimates relative depth. Around them: ByteTrack follows each pothole across frames so we count it once, a camera model converts the outline from pixels into square metres on the road, a formula turns size and depth into a score, the GPS log gives the position, and everything ends in a map and a repair list.</aside>
+</section>

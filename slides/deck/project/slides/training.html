@@ -1,0 +1,32 @@
+<section id="training" class="dark">
+<p class="eyebrow">Training</p>
+<h2 class="title">Transfer learning on a free cloud GPU</h2>
+<div class="cols" style="gap:104px;">
+<div class="kv" style="width:560px; flex:none;">
+<p>Start from <b>YOLOv8-seg pre-trained on COCO</b>, fine-tune on Pothole Mix.</p>
+<p>Two sizes compared: <b>n</b> (3.4 M parameters) and <b>s</b> (11.8 M).</p>
+<p><b>Google Colab T4</b> · 40 epochs · batch 16 · 640 px images.</p>
+<p>Training time: <b>79 min</b> (n) and <b>51 min</b> (s).</p>
+</div>
+<div style="display:flex; flex-direction:column;">
+<div class="chart">
+<svg aria-label="Validation mask mAP50 per epoch: both models rise quickly in the first 15 epochs, then flatten; YOLOv8s-seg ends slightly above YOLOv8n-seg, near 0.49 against 0.47" width="1000" height="400" viewBox="0 0 1000 400">
+<line x1="0" y1="133" x2="1000" y2="133" stroke="#3A4048" stroke-width="2"/>
+<line x1="0" y1="267" x2="1000" y2="267" stroke="#3A4048" stroke-width="2"/>
+<line x1="0" y1="399" x2="1000" y2="399" stroke="#6B717A" stroke-width="2"/>
+<polyline fill="none" stroke="#9AA0A8" stroke-width="5" stroke-linejoin="round" points="0,277 26,253 51,209 77,201 103,201 128,192 154,164 179,145 205,143 231,172 256,132 282,142 308,119 333,178 359,121 385,130 410,116 436,110 462,109 487,109 513,106 538,104 564,100 590,95 615,103 641,93 667,98 692,96 718,105 744,104 769,99 795,99 821,99 846,93 872,92 897,93 923,91 949,95 974,90 1000,88"/>
+<polyline fill="none" stroke="#F2B705" stroke-width="6" stroke-linejoin="round" points="0,285 26,260 51,260 77,205 103,199 128,157 154,241 179,205 205,135 231,158 256,171 282,171 308,124 333,129 359,106 385,103 410,111 436,105 462,108 487,107 513,105 538,95 564,94 590,94 615,87 641,94 667,88 692,87 718,85 744,88 769,91 795,89 821,83 846,84 872,84 897,85 923,73 949,81 974,76 1000,78"/>
+</svg>
+<p class="axis" style="top:-17px;">0.6</p>
+<p class="axis" style="top:116px;">0.4</p>
+<p class="axis" style="top:250px;">0.2</p>
+<p class="axis" style="top:383px;">0</p>
+</div>
+<div class="legend" style="flex-direction:column; gap:4px;">
+<p class="small"><span class="hl">━ YOLOv8s-seg</span>   <span style="color:#C5C9CF">━ YOLOv8n-seg</span></p>
+<p class="small">Validation mask mAP50 (both classes), epoch 1 to 40</p>
+</div>
+</div>
+</div>
+<aside>We did not train from scratch: we started from YOLOv8 weights already trained on COCO, and fine-tuned them on potholes. We trained two sizes, nano and small, on Google Colab's free T4 GPU, because our own laptop GPU overheated. The curve is the validation score during training: both models learn fast in the first fifteen epochs and then level off; the small model stays slightly above the nano model.</aside>
+</section>

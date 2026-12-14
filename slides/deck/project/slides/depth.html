@@ -1,0 +1,22 @@
+<section id="depth" class="dark">
+<p class="eyebrow">Depth · what we measured</p>
+<h2 class="title">Depth works close up, not at a distance</h2>
+<div class="cols">
+<div style="display:flex; flex-direction:column; gap:8px; flex:none; width:1240px;">
+<div style="display:flex; gap:11px;">
+<p class="small" style="width:406px;">Photo</p>
+<p class="small" style="width:406px;">Depth Anything V2 Small</p>
+<p class="small" style="width:406px;">Depth Anything V2 Base</p>
+</div>
+<img class="rise" style="--i:0; width:1240px; height:552px; object-fit:contain;" src="/_blob/fa4ad7014210d20274a5ed6d0f1ed672" alt="Depth maps with the road plane removed. Top row, a close-up pothole: the Small model shows nothing, the Base model shows the pothole as a dark, deeper patch. Bottom row, a pothole seen from a car: neither model shows it.">
+</div>
+<div class="col rise" style="--i:1; gap:24px;">
+<p class="small">Top: close-up. Bottom: seen from a car. Darker = deeper than the road.</p>
+<p class="small"><b style="color:#F3F1EA">Small:</b> no pothole signal, even close up.</p>
+<p class="small"><b style="color:#F3F1EA">Base:</b> close-up floor 0.2–5 % deeper than the road.</p>
+<p class="small"><b style="color:#F3F1EA">At a distance:</b> noise for both models.</p>
+<p class="small"><span class="hl">So we use Base, and on dashcam video the score relies mostly on area.</span></p>
+</div>
+</div>
+<aside>This is the most honest slide. We wanted to measure pothole depth from a single camera. We tested it on the real pothole outlines. The Small depth model sees nothing. The Base model clearly sees a close-up pothole as a deeper region. But for potholes seen from a car several metres away, neither model can see the few centimetres of depth: it is noise. So we switched to the Base model, and we are clear that on dashcam footage the severity mostly comes from the size. A stereo camera or LiDAR would fix this.</aside>
+</section>

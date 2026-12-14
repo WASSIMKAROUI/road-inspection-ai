@@ -1,0 +1,13 @@
+<section id="dataset" class="alt">
+<p class="eyebrow">The data</p>
+<h2 class="title">Pothole Mix: 4,340 labelled road images</h2>
+<img class="rise" style="--i:0; width:1664px; height:408px; object-fit:cover;" src="/_blob/d03a6f690c90521a0c04afe22c0af362" alt="Three labelled examples: a close-up pothole in red, a pothole seen from a car in red, and cracks traced in blue">
+<p class="caption">Close-up (Pothole600) · car-mounted camera (DNIT, Brazil) · cracks (Crack500). Red = pothole label, blue = crack label.</p>
+<div class="stats">
+<div class="stat rise" style="--i:1"><p class="big">4,340</p><p class="lbl">image + mask pairs (SHREC 2022)</p></div>
+<div class="stat rise" style="--i:2"><p class="big">6</p><p class="lbl">source datasets merged</p></div>
+<div class="stat rise" style="--i:3; flex:2.2;"><p class="big">3,340 / 496 / 504</p><p class="lbl">train / validation / test</p></div>
+<div class="stat rise" style="--i:4"><p class="big">2 classes</p><p class="lbl">pothole and crack</p></div>
+</div>
+<aside>We used Pothole Mix, a public benchmark from SHREC 2022 that merges six datasets: close-up photos, photos taken from a car, and crack images. The labels came as coloured masks; we wrote a converter that turns each red or green region into a polygon, the format YOLO segmentation needs. The test set, 504 images, was never used for training or for choosing the model: every number we show is on it. Licence: CC BY-NC-SA 4.0.</aside>
+</section>

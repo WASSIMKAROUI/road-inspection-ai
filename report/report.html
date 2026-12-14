@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Road Inspection AI — Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1B1E23; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; }
+  h2 { font-size: 13.5pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid #F2B705; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  .cover { border-left: 6px solid #F2B705; padding: 4pt 0 4pt 14pt; margin-bottom: 14pt; }
+  .tagline { font-size: 12.5pt; color: #4A4F57; margin-bottom: 10pt; }
+  .meta { font-size: 10pt; color: #4A4F57; margin: 0; }
+  .meta b { color: #1B1E23; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid #D9D5CA; padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #F3F1EA; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.hl td { font-weight: 600; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #E6E2D7; }
+  figcaption { font-size: 8.5pt; color: #5A6068; margin-top: 3pt; }
+  .formula { font-family: Consolas, "Courier New", monospace; background: #F3F1EA; padding: 4pt 8pt; display: inline-block; margin: 2pt 0 6pt; }
+  .box { background: #F3F1EA; padding: 6pt 10pt; margin: 6pt 0 8pt; break-inside: avoid; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; background: #F3F1EA; padding: 6pt 8pt; white-space: pre-wrap; margin: 4pt 0 8pt; break-inside: avoid; }
+  .two { display: flex; gap: 10pt; align-items: flex-start; }
+  .two > * { flex: 1; }
+  .small { font-size: 9pt; color: #4A4F57; }
+  .refs li { font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Road Inspection AI</h1>
+  <p class="tagline">Every bus becomes a road inspector: automatic pothole detection, measurement and mapping from dashcam video</p>
+  <p class="meta"><b>Mohamed Wassim Karoui · Mohamed Khalil Kouki · Ahmed Bouzid</b></p>
+  <p class="meta">IIA5 · Deep Learning mini-project · Presented to: Mr. Ridha ALOUI · 1 December 2026</p>
+</div>
+
+<h2>1. Summary</h2>
+<p>We built a system that turns dashcam video into a map of potholes, ranked by how dangerous they are. A phone on a bus, louage or taxi films the road. A deep-learning model finds each pothole; the system measures it, gives it a danger score from 0 to 100 and places it on a map for the municipality.</p>
+<p>On 504 test images that the model never saw, it reaches a <b>pothole mask mAP50 of 0.77</b> and finds <b>79 % of the potholes</b>. The full pipeline runs at <b>5.5 frames per second</b> on a GTX 1650 laptop GPU, which is enough to process a day of bus footage overnight.</p>
+
+<h2>2. Problem and idea</h2>
+<p>In Tunisia, potholes are a daily problem:</p>
+<ul>
+  <li><b>Safety:</b> they cause accidents, especially for motorbikes, at night and after rain, when water fills the hole and hides it.</li>
+  <li><b>Cost for citizens:</b> burst tyres, bent rims, broken suspensions.</li>
+  <li><b>Slow detection:</b> municipalities mostly learn about potholes from complaints or manual inspections, which are slow, expensive and reactive.</li>
+</ul>
+<p><b>Our idea:</b> use the vehicles that already drive every street (buses, louages, taxis, garbage trucks). A phone on the dashboard films the road while they work. Our system analyses the video and gives the municipality a map and a ranked repair list. No new vehicle and no inspection team is needed.</p>
+
+<h2>3. Data</h2>
+<p>We used <b>Pothole Mix</b>, a public benchmark from SHREC 2022. It merges six datasets: close-up pothole photos (Pothole600), photos taken from a car (Cracks and potholes in road images, CNR road images) and crack images (Crack500, GAPs384, EdmCrack600).</p>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Image + mask pairs</td><td>4,340</td></tr>
+  <tr><td>Split (train / validation / test)</td><td>3,340 / 496 / 504</td></tr>
+  <tr><td>Classes</td><td>pothole, crack</td></tr>
+  <tr><td>Labelled shapes in the training set</td><td>1,503 potholes, 35,422 crack pieces</td></tr>
+  <tr><td>Licence</td><td>CC BY-NC-SA 4.0</td></tr>
+</table>
+<p>The labels come as coloured masks (red = pothole, green = crack). YOLO segmentation needs polygons, so we wrote a converter (<code>scripts/prepare_pothole_mix.py</code>) that traces the outline of every coloured region and saves it as a polygon. Regions too small to matter are dropped, and large images are resized to at most 1024 px. <b>The test split was never used for training or for choosing the model:</b> every number in this report is measured on it.</p>
+
+<h2>4. Method: a seven-stage pipeline</h2>
+<figure>
+  <img src="../results/figures/pipeline_diagram.png" alt="Pipeline: dashcam video and GPS, YOLOv8-seg segmentation, ByteTrack tracking, Depth Anything V2 depth, geometry area, severity 0-100, map and repair list">
+  <figcaption>Figure 1. From dashcam video to a ranked repair list.</figcaption>
+</figure>
+<table>
+  <tr><th>#</th><th>Stage</th><th>Model / method</th><th>Output</th></tr>
+  <tr><td>1</td><td>Segmentation</td><td><b>YOLOv8-seg</b>, fine-tuned on Pothole Mix (transfer learning from COCO)</td><td>a pixel mask of every pothole</td></tr>
+  <tr><td>2</td><td>Tracking</td><td><b>ByteTrack</b> multi-object tracker</td><td>one id per physical pothole across frames, so each pothole is counted once</td></tr>
+  <tr><td>3</td><td>Depth</td><td><b>Depth Anything V2 Base</b> (monocular depth, no extra training) + a plane fitted to the road around the pothole</td><td>how far the pothole floor sinks below the road, in %</td></tr>
+  <tr><td>4</td><td>Size</td><td>pinhole camera model + flat-road assumption; camera height and tilt are set once per vehicle</td><td>area in m² (estimate)</td></tr>
+  <tr><td>5</td><td>Severity</td><td>score from area and depth (below)</td><td>score 0–100 and a level</td></tr>
+  <tr><td>6</td><td>Geo-mapping</td><td>GPS log (GPX or CSV) matched to the time the pothole is first seen; the same spot seen again within 8 m is counted once</td><td>map + repair priority list</td></tr>
+  <tr><td>7</td><td>Real-time</td><td>ONNX export, FP32 vs FP16 comparison, speed benchmark</td><td>speed table</td></tr>
+</table>
+<p><b>Severity score.</b> Half of the score comes from the area and half from the depth. Each half is capped, so one huge value cannot dominate:</p>
+<p class="formula">score = 50 × min(area ÷ 0.5 m², 1) + 50 × min(depth ÷ 3 %, 1)</p>
+<p>Levels: <b>low</b> below 35, <b>medium</b> 35 to 64, <b>critical</b> 65 and above. For each tracked pothole we keep the median area and median depth over all the frames where it was seen (at least 3 frames). Depth is computed on every third frame, because it is the slowest step.</p>
+<p><b>Example from our demo:</b> pothole #1 has an estimated area of 3.44 m² (above 0.5, so 50 points) and a depth of 13.6 % (above 3 %, so 50 points): score 100, <b>critical</b>.</p>
+<p><b>Dashboard.</b> A Streamlit web app lets a municipal employee upload a video and an optional GPS file, then see the map, the table of potholes sorted by danger, and a photo of each one. Results can be downloaded as CSV and JSON.</p>
+
+<h2>5. Training</h2>
+<p>We did not train from scratch. We started from YOLOv8 segmentation weights already trained on COCO and fine-tuned them on Pothole Mix (transfer learning). We compared two model sizes:</p>
+<table>
+  <tr><th>Setting</th><th>Value</th></tr>
+  <tr><td>Models</td><td>YOLOv8n-seg (3.4 M parameters) and YOLOv8s-seg (11.8 M)</td></tr>
+  <tr><td>Hardware</td><td>Google Colab, free T4 GPU (our laptop GPU overheated during training)</td></tr>
+  <tr><td>Settings</td><td>40 epochs, batch 16, 640 px images, early stopping patience 15</td></tr>
+  <tr><td>Training time</td><td>79 min (n) and 51 min (s)</td></tr>
+</table>
+<p>Both models learn quickly in the first 15 epochs and then level off. The validation score was still rising slowly at epoch 40, so longer training would likely add a little.</p>
+
+<h2>6. Results</h2>
+<h3>6.1 Accuracy on the test set (504 images)</h3>
+<table>
+  <tr><th>Metric</th><th class="n">YOLOv8n-seg</th><th class="n">YOLOv8s-seg</th></tr>
+  <tr><td>Parameters</td><td class="n">3.4 M</td><td class="n">11.8 M</td></tr>
+  <tr class="hl"><td>Pothole mask mAP50</td><td class="n">0.756</td><td class="n">0.772</td></tr>
+  <tr><td>Pothole mask mAP50-95</td><td class="n">0.378</td><td class="n">0.424</td></tr>
+  <tr><td>Pothole precision</td><td class="n">0.64</td><td class="n">0.65</td></tr>
+  <tr><td>Pothole recall</td><td class="n">0.75</td><td class="n">0.79</td></tr>
+  <tr><td>Crack mask mAP50</td><td class="n">0.067</td><td class="n">0.076</td></tr>
+  <tr><td>Both classes mask mAP50</td><td class="n">0.411</td><td class="n">0.424</td></tr>
+</table>
+<p><b>We use YOLOv8s-seg.</b> It is better on every metric, especially on the strict mAP50-95 (+0.05), which rewards precise outlines, and it is still fast (47 FPS).</p>
+<div class="two" style="break-inside: avoid;">
+  <figure style="flex:1.1; margin:2pt 0 0;">
+    <img src="../results/figures/yolov8s-seg_test_predictions.jpg" alt="Nine test images with YOLOv8s-seg predictions">
+    <figcaption>Figure 2. YOLOv8s-seg predictions on test images: potholes are outlined cleanly; long thin cracks are mostly missed.</figcaption>
+  </figure>
+  <div>
+    <p><b>Potholes are found well; cracks are not.</b> A crack is a thin line, about 5 pixels wide in a 640 px image, and the model draws its masks at a quarter of that resolution, so cracks almost disappear. The crack labels are also split into many small pieces.</p>
+    <p>For this reason <b>the system scores potholes only</b>.</p>
+    <p>We also tested running the trained model on larger images (800 and 960 px) instead of retraining: it did not help (pothole mAP50 fell to 0.72 and 0.67).</p>
+  </div>
+</div>
+
+<h3>6.2 Depth: an honest finding</h3>
+<p>We checked depth on the real (ground-truth) pothole outlines. The small depth model (Depth Anything V2 Small) gave no usable signal, so we switched to the Base model. Base sees close-up potholes (floor 0.2 to 5 % deeper than the road), but for potholes seen from a car at a distance, both models give values close to zero. <b>On dashcam footage, the danger score therefore depends mostly on the area.</b></p>
+
+<h3>6.3 Speed (GTX 1650 laptop GPU, 640 px)</h3>
+<table>
+  <tr><th>Model</th><th>Runtime</th><th class="n">ms / frame</th><th class="n">FPS</th></tr>
+  <tr><td>YOLOv8n-seg</td><td>PyTorch FP32</td><td class="n">18.9</td><td class="n">52.9</td></tr>
+  <tr class="hl"><td>YOLOv8s-seg</td><td>PyTorch FP32</td><td class="n">21.1</td><td class="n">47.3</td></tr>
+  <tr><td>YOLOv8n-seg</td><td>PyTorch FP16</td><td class="n">30.1</td><td class="n">33.2</td></tr>
+  <tr><td>YOLOv8s-seg</td><td>PyTorch FP16</td><td class="n">72.1</td><td class="n">13.9</td></tr>
+  <tr><td>YOLOv8n-seg</td><td>ONNX Runtime, CPU only</td><td class="n">143.2</td><td class="n">7.0</td></tr>
+  <tr><td>YOLOv8s-seg</td><td>ONNX Runtime, CPU only</td><td class="n">344.8</td><td class="n">2.9</td></tr>
+  <tr><td>Depth Anything V2 Base</td><td>PyTorch FP32 (518 px)</td><td class="n">531.7</td><td class="n">1.9</td></tr>
+  <tr class="hl"><td>Whole pipeline</td><td>depth on every 3rd frame</td><td class="n">–</td><td class="n">5.5</td></tr>
+</table>
+<p>Half precision (FP16) is <i>slower</i> than FP32 on this GPU, because it has no tensor cores: we measured instead of assuming. Without any GPU, the small model still runs at 7 FPS. Depth is the bottleneck, which is why it runs on every third frame.</p>
+
+<div style="break-inside: avoid;">
+<h3>6.4 Demo run</h3>
+<p>We had no real Tunisian dashcam video, so we built a 45-second test video from 30 car-view photos from the test and validation splits (never used for training), with a simulated GPS route. Camera: 1.3 m high, tilted 22°.</p>
+<p><b>Result: 59 potholes found, 1 critical, 24 medium and 34 low, total estimated area about 76 m².</b></p>
+<div class="two">
+  <figure><img src="../results/figures/demo_frames.jpg" alt="Annotated demo video frames"><figcaption>Figure 3. Frames of the annotated demo video.</figcaption></figure>
+  <figure><img src="../slides/img/dashboard.jpg" alt="Dashboard with map and pothole table"><figcaption>Figure 4. The municipal dashboard: map and ranked list.</figcaption></figure>
+</div>
+</div>
+
+<h2>7. Limits and next steps</h2>
+<ul>
+  <li><b>Depth and area are estimates.</b> Monocular depth is relative, and the area assumes a flat road and a known camera height and tilt. They are good for ranking potholes, not for exact centimetres.</li>
+  <li><b>Depth does not work at a distance,</b> so on dashcam footage the score mostly reflects the area.</li>
+  <li><b>Cracks are not scored</b> (crack mAP50 0.08). A model designed for thin lines would be needed.</li>
+  <li><b>The training data is not Tunisian.</b> Roads, light and camera angles differ.</li>
+  <li><b>Without a GPS log the route is simulated</b> (the dashboard says so). The GPS logger and the video must start at the same moment.</li>
+</ul>
+<p><b>Next steps:</b> film real Tunisian roads and fine-tune on them; run the ONNX model on a phone; merge detections from many vehicles over time to see how fast a pothole grows; send automatic reports to the municipality.</p>
+
+<h2>8. Deliverables and how to run</h2>
+<p>The code archive <code>road-inspection-code.zip</code> contains:</p>
+<ul>
+  <li><code>road_inspection/</code>: the pipeline (geometry, depth, severity, tracking, GPS, map).</li>
+  <li><code>app/dashboard.py</code>: the Streamlit dashboard.</li>
+  <li><code>scripts/</code>: data conversion, training, evaluation, video inspection, benchmark, figures.</li>
+  <li><code>colab/</code>: the Google Colab training notebook and guide.</li>
+  <li><code>models/</code>: the two trained models. <code>results/</code>: metrics, benchmark, figures, demo run.</li>
+  <li><code>tests/</code>: 60 automated tests. <code>README.md</code>: full instructions.</li>
+</ul>
+<p>Install (Windows, NVIDIA GPU), then start the dashboard or inspect one video:</p>
+<pre>python -m venv .venv
+.venv\Scripts\python -m pip install torch==2.6.0 torchvision==0.21.0
+    --index-url https://download.pytorch.org/whl/cu124
+.venv\Scripts\python -m pip install -r requirements.txt
+
+.venv\Scripts\streamlit run app\dashboard.py
+.venv\Scripts\python scripts\inspect_video.py drive.mp4 --gps drive.gpx</pre>
+<p class="small">The dataset (4.4 GB) is not included; it can be downloaded from the link below and converted with <code>scripts/prepare_pothole_mix.py</code>.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>Pothole Mix dataset (SHREC 2022), Mendeley Data: https://data.mendeley.com/datasets/kfth5g2xk3</li>
+  <li>Ultralytics YOLOv8: https://github.com/ultralytics/ultralytics</li>
+  <li>Y. Zhang et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box", ECCV 2022.</li>
+  <li>L. Yang et al., "Depth Anything V2", NeurIPS 2024.</li>
+</ol>
+
+</body>
+</html>

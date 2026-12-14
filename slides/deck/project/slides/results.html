@@ -1,0 +1,25 @@
+<section id="results" class="results">
+<p class="eyebrow">Results · held-out test set (504 images)</p>
+<h2 class="title">Potholes are segmented well</h2>
+<div class="cols">
+<div class="col rise" style="--i:0; flex:none; width:520px;">
+<p class="hero">0.77</p>
+<p>pothole mask mAP50 with YOLOv8s-seg</p>
+<p class="small">It finds <b>79&#160;%</b> of the potholes (recall), and <b>65&#160;%</b> of what it marks is a pothole (precision).</p>
+</div>
+<div class="col rise" style="--i:1;">
+<table>
+<tr><th style="width:52%">Test set</th><th style="width:24%; text-align:right">YOLOv8n-seg</th><th style="width:24%; text-align:right">YOLOv8s-seg</th></tr>
+<tr><td>Parameters</td><td style="text-align:right">3.4 M</td><td style="text-align:right">11.8 M</td></tr>
+<tr><td>Pothole mask mAP50</td><td style="text-align:right">0.756</td><td style="text-align:right">0.772</td></tr>
+<tr><td>Pothole mask mAP50-95</td><td style="text-align:right">0.378</td><td style="text-align:right">0.424</td></tr>
+<tr><td>Pothole precision</td><td style="text-align:right">0.64</td><td style="text-align:right">0.65</td></tr>
+<tr><td>Pothole recall</td><td style="text-align:right">0.75</td><td style="text-align:right">0.79</td></tr>
+<tr><td>Crack mask mAP50</td><td style="text-align:right">0.067</td><td style="text-align:right">0.076</td></tr>
+<tr><td>Both classes mask mAP50</td><td style="text-align:right">0.411</td><td style="text-align:right">0.424</td></tr>
+</table>
+<p class="small">We use YOLOv8s-seg: better outlines (+0.05 mAP50-95) and still 47 FPS.</p>
+</div>
+</div>
+<aside>These are the final numbers, on test images the model never saw. For potholes, the small model reaches 0.77 mask mAP50: it finds about 8 potholes out of 10, with good outlines. The bigger model is better mainly on the strict metric, mAP50-95, which rewards precise outlines; it costs more parameters but is still fast enough. The crack score is very low; the next slide shows why.</aside>
+</section>

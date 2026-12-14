@@ -1,0 +1,20 @@
+<section id="severity">
+<p class="eyebrow">From pixels to priorities</p>
+<h2 class="title">Size, danger score and position</h2>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="num">SIZE</p><h3>Pixels to m²</h3><p>A pinhole camera model and a flat road turn the outline into an area on the ground. Camera height and tilt are set once per vehicle.</p></div>
+<div class="card rise" style="--i:1"><p class="num">DANGER</p><h3>Score from 0 to 100</h3><p class="formula">50 × min(area ÷ 0.5 m², 1)<br>+ 50 × min(depth ÷ 3 %, 1)</p></div>
+<div class="card rise" style="--i:2"><p class="num">POSITION</p><h3>GPS at first sight</h3><p>Seen again within 8 m at another moment: the same pothole, counted once.</p></div>
+</div>
+<div class="scale rise" style="--i:3">
+<div class="seg low"></div><div class="seg medium"></div><div class="seg critical"></div>
+</div>
+<div class="scale-labels">
+<p class="l1">Low · 0–34</p><p class="l2">Medium · 35–64</p><p class="l3">Critical · 65–100</p>
+</div>
+<div class="rise" style="--i:4; margin-top:56px; padding:32px 48px; background:#1B1E23; display:flex; gap:48px; align-items:center;">
+<p style="font-size:24px; font-weight:600; letter-spacing:3px; color:#F2B705; white-space:nowrap;">DEMO POTHOLE #1</p>
+<p style="color:#F3F1EA;">Area 3.44 m² (over 0.5 → 50) + depth 13.6 % (over 3 % → 50) = <b style="color:#F2B705;">100, critical</b></p>
+</div>
+<aside>Once a pothole is found, three things happen. Size: we know the camera height and tilt, and we assume the road is flat, so each pixel of the outline maps to a point on the road and we get square metres. Danger: half of the score is the area, half is the depth, each capped so one huge value cannot dominate. Position: each pothole gets the GPS position at the moment it was first seen; if the same spot shows up again later, for example after the tracker lost it, we count it once. Two potholes visible at the same time are never merged.</aside>
+</section>

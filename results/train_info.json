@@ -1,0 +1,19 @@
+{
+  "yolov8n-seg": {
+    "train_minutes": 78.8,
+    "epochs": 40,
+    "batch": 16,
+    "imgsz": 640,
+    "gpu": "Colab T4",
+    "run_dir": "runs/seg/pothole_yolov8n-seg"
+  },
+  "yolov8s-seg": {
+    "train_minutes": 51.4,
+    "epochs": 40,
+    "batch": 16,
+    "imgsz": 640,
+    "gpu": "Colab T4",
+    "run_dir": "runs/seg/pothole_yolov8s-seg",
+    "note": "minutes taken from results.csv (notebook did not record this run)"
+  }
+}
